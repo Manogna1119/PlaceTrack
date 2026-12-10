@@ -4,7 +4,9 @@ const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 
-const allowedOrigins = ["http://localhost:5173"];
+const allowedOrigins = [
+  process.env.CLIENT_ORIGIN || "http://localhost:5173",
+];
 
 app.use(
   cors({
