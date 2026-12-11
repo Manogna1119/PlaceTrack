@@ -92,6 +92,8 @@ function getAttentionData(drives, now) {
     .filter(
       (drive) =>
         drive.applicationStatus === "Not Registered" &&
+        (drive.deadlineStatus === "Open" ||
+          drive.deadlineStatus === "Closing Soon") &&
         drive.eligibility?.complete === true &&
         drive.eligibility.eligible === true
     )
