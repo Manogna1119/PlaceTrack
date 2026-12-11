@@ -5,11 +5,24 @@ function notFound(req, res, next) {
 }
 
 function errorHandler(error, req, res, next) {
-  const statusCode = error.statusCode || 500;
+  let statusCode = error.statusCode || 500;
+
+  if (error.name === "ValidationError") {
+    statusCode = 400;
+  } else if (error.name === "CastError") {
+    statusCode = 400;
+  }
+
+  const isServerError = statusCode >= 500;
+  if (isServerError) {
+    console.error(error);
+  }
 
   res.status(statusCode).json({
     success: false,
-    message: error.message || "Internal server error",
+    message: isServerError
+      ? "Internal server error"
+      : error.message || "Internal server error",
   });
 }
 

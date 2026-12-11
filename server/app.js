@@ -1,6 +1,9 @@
 const express = require("express");
 const cors = require("cors");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
+const driveRoutes = require("./routes/driveRoutes");
+const profileRoutes = require("./routes/profileRoutes");
+const statsRoutes = require("./routes/statsRoutes");
 
 const app = express();
 
@@ -29,6 +32,10 @@ app.get("/api/health", (req, res) => {
     message: "PlaceTrack API is running",
   });
 });
+
+app.use("/api/drives", driveRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/stats", statsRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
