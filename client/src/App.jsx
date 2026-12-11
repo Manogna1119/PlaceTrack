@@ -6,6 +6,7 @@ import "./styles/components.css";
 import "./styles/dashboard.css";
 import "./styles/placement-drives.css";
 import "./styles/drive-management.css";
+import "./styles/student-profile.css";
 
 function App() {
   return (

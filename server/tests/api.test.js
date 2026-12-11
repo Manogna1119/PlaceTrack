@@ -557,6 +557,13 @@ describe("Drive API", () => {
 });
 
 describe("Profile and statistics APIs", () => {
+  test("returns null when the singleton profile has not been created", async () => {
+    const response = await request(app).get("/api/profile");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ success: true, data: null });
+  });
+
   test("creates and retrieves the single student profile", async () => {
     const createResponse = await request(app).put("/api/profile").send({
       studentName: "Test Student",
@@ -575,6 +582,73 @@ describe("Profile and statistics APIs", () => {
     const getResponse = await request(app).get("/api/profile");
     expect(getResponse.status).toBe(200);
     expect(getResponse.body.data.cgpa).toBe(8.5);
+  });
+
+  test("supports partial saves, zero values and server-calculated eligibility", async () => {
+    const firstSave = await request(app).put("/api/profile").send({
+      cgpa: 0,
+      activeBacklogs: 0,
+    });
+
+    expect(firstSave.status).toBe(200);
+    expect(firstSave.body.data.cgpa).toBe(0);
+    expect(firstSave.body.data.activeBacklogs).toBe(0);
+    expect(firstSave.body.data.studentName).toBe("");
+
+    const secondSave = await request(app).put("/api/profile").send({
+      studentName: "Zero Student",
+      academicBranch: "cSe",
+      graduationYear: 2027,
+    });
+
+    expect(secondSave.status).toBe(200);
+    expect(secondSave.body.data.cgpa).toBe(0);
+    expect(secondSave.body.data.activeBacklogs).toBe(0);
+
+    await Drive.create(
+      validDrive({
+        minimumCgpa: 0,
+        eligibleBranches: ["CSE"],
+        maxActiveBacklogs: 0,
+      })
+    );
+    const eligibleResponse = await request(app).get("/api/drives");
+    expect(eligibleResponse.body.data[0].eligibility).toEqual({
+      complete: true,
+      eligible: true,
+      reasons: [],
+    });
+
+    const branchUpdate = await request(app)
+      .put("/api/profile")
+      .send({ academicBranch: "ECE" });
+    expect(branchUpdate.status).toBe(200);
+
+    const ineligibleResponse = await request(app).get("/api/drives");
+    expect(ineligibleResponse.body.data[0].eligibility.complete).toBe(true);
+    expect(ineligibleResponse.body.data[0].eligibility.eligible).toBe(false);
+    expect(ineligibleResponse.body.data[0].eligibility.reasons).toContain(
+      "Branch ECE is not eligible for this drive"
+    );
+
+    const clearResponse = await request(app).put("/api/profile").send({
+      studentName: "",
+      academicBranch: "",
+      cgpa: null,
+      activeBacklogs: null,
+      graduationYear: null,
+    });
+    expect(clearResponse.status).toBe(200);
+    expect(clearResponse.body.data).toMatchObject({
+      studentName: "",
+      academicBranch: "",
+      cgpa: null,
+      activeBacklogs: null,
+      graduationYear: null,
+    });
+
+    const incompleteResponse = await request(app).get("/api/drives");
+    expect(incompleteResponse.body.data[0].eligibility.complete).toBe(false);
   });
 
   test("whitelists profile fields and rejects empty profile updates", async () => {
