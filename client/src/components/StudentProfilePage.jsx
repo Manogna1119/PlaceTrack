@@ -566,6 +566,17 @@ function StudentProfilePage({ onDirtyChange, onSavingChange }) {
                   updates after each successful save.
                 </p>
                 <div className="profile-form__actions">
+                  <span
+                    className="profile-form__save-hint"
+                    id="profile-save-hint"
+                    aria-live="polite"
+                  >
+                    {isSaving
+                      ? "Saving your profile."
+                      : isDirty
+                        ? "Your changes are ready to save."
+                        : "No changes to save."}
+                  </span>
                   <Button
                     variant="quiet"
                     type="button"
@@ -575,9 +586,12 @@ function StudentProfilePage({ onDirtyChange, onSavingChange }) {
                     Discard edits
                   </Button>
                   <Button
+                    className="profile-save-button"
                     variant="primary"
                     type="submit"
                     disabled={!isDirty || isSaving}
+                    title={!isDirty && !isSaving ? "No changes to save" : undefined}
+                    aria-describedby="profile-save-hint"
                   >
                     {isSaving ? "Saving…" : "Save profile"}
                   </Button>

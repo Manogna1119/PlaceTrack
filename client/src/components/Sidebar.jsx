@@ -9,7 +9,6 @@ function Sidebar({ activePage, onNavigate }) {
         </span>
         <span className="brand__copy">
           <span className="brand__name">PlaceTrack</span>
-          <span className="brand__tagline">Campus, considered.</span>
         </span>
       </a>
 
@@ -31,17 +30,6 @@ function Sidebar({ activePage, onNavigate }) {
           </button>
         ))}
       </nav>
-
-      <div className="sidebar__footer">
-        <span className="sidebar__footer-mark" aria-hidden="true">
-          <span />
-          <span />
-        </span>
-        <span>
-          <span className="sidebar__footer-title">A quieter kind of clarity</span>
-          <span className="sidebar__footer-copy">For your campus journey</span>
-        </span>
-      </div>
     </aside>
   );
 }

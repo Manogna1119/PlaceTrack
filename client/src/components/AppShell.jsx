@@ -18,6 +18,10 @@ function AppShell() {
   const profileSaveInProgressRef = useRef(false);
   const { showToast } = useToast();
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activePageId]);
+
   function activatePage(pageId) {
     if (pageId === activePageId) {
       return;
@@ -32,7 +36,6 @@ function AppShell() {
       setDriveCreateRequest(0);
     }
     setActivePageId(pageId);
-    showToast(`${nextPage.label} opened.`);
   }
 
   function navigateTo(pageId) {
@@ -89,9 +92,6 @@ function AppShell() {
         <header className="workspace-bar">
           <div className="workspace-bar__context">
             <span className="workspace-bar__overline">PlaceTrack / Workspace</span>
-            <span className="workspace-bar__caption">
-              A clearer view of what comes next
-            </span>
           </div>
           <ApiStatusIndicator />
         </header>

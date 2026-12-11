@@ -1,4 +1,3 @@
-import Icon from "./Icon";
 import PathIllustration from "./PathIllustration";
 
 function WorkspacePlaceholder({ page }) {
@@ -9,17 +8,10 @@ function WorkspacePlaceholder({ page }) {
           <span className="preview-panel__eyebrow-mark" aria-hidden="true" />
           {page.label}
         </p>
-        <h2 id="preview-title">{page.previewTitle}</h2>
+        <h2 id="preview-title">{page.title ?? page.label}</h2>
         <p className="preview-panel__description">
-          {page.previewDescription}
+          {page.description ?? ""}
         </p>
-        <div className="preview-note">
-          <Icon name="spark" className="preview-note__icon" />
-          <p>
-            This is a temporary view. The complete {page.label.toLowerCase()}{" "}
-            experience will arrive in a later phase.
-          </p>
-        </div>
       </div>
       <PathIllustration caption="A path with room to grow" />
     </section>

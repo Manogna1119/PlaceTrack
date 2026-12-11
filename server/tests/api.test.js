@@ -179,6 +179,43 @@ describe("Drive API", () => {
     }
   });
 
+  test("sorts active deadlines before expired drives and keeps deadline filters consistent", async () => {
+    const now = Date.now();
+    await Drive.create([
+      validDrive({
+        companyName: "Expired Drive",
+        registrationDeadline: new Date(now - 60 * 1000),
+      }),
+      validDrive({
+        companyName: "Open Drive",
+        registrationDeadline: new Date(now + 4 * 24 * 60 * 60 * 1000),
+      }),
+      validDrive({
+        companyName: "Closing Soon Drive",
+        registrationDeadline: new Date(now + 24 * 60 * 60 * 1000),
+      }),
+    ]);
+
+    const sortedResponse = await request(app)
+      .get("/api/drives")
+      .query({ sort: "deadline" });
+    expect(sortedResponse.status).toBe(200);
+    expect(sortedResponse.body.data.map((drive) => drive.companyName)).toEqual([
+      "Closing Soon Drive",
+      "Open Drive",
+      "Expired Drive",
+    ]);
+
+    const closedResponse = await request(app)
+      .get("/api/drives")
+      .query({ sort: "deadline", deadlineStatus: "Closed" });
+    expect(closedResponse.status).toBe(200);
+    expect(closedResponse.body.data.map((drive) => drive.companyName)).toEqual([
+      "Expired Drive",
+    ]);
+    expect(closedResponse.body.data[0].deadlineStatus).toBe("Closed");
+  });
+
   test("retrieves a drive by ID", async () => {
     const drive = await Drive.create(validDrive());
 

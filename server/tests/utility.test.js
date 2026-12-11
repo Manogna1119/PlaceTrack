@@ -100,6 +100,64 @@ describe("Eligibility utility", () => {
     expect(result.reasons).toEqual([]);
   });
 
+  test.each(["ALL", "all", "  AlL  "])(
+    "treats %s as a wildcard for any branch",
+    (allBranches) => {
+      const result = calculateEligibility(
+        {
+          studentName: "Student",
+          academicBranch: " AI & DS ",
+          cgpa: 8,
+          activeBacklogs: 0,
+          graduationYear: 2027,
+        },
+        { ...drive, eligibleBranches: [allBranches] }
+      );
+
+      expect(result.complete).toBe(true);
+      expect(result.eligible).toBe(true);
+      expect(result.reasons).toEqual([]);
+    }
+  );
+
+  test("does not let the ALL wildcard bypass a failing CGPA", () => {
+    const result = calculateEligibility(
+      {
+        studentName: "Student",
+        academicBranch: "AI & DS",
+        cgpa: 6,
+        activeBacklogs: 0,
+        graduationYear: 2027,
+      },
+      { ...drive, eligibleBranches: ["ALL"] }
+    );
+
+    expect(result.complete).toBe(true);
+    expect(result.eligible).toBe(false);
+    expect(result.reasons).toEqual([
+      "CGPA 6 is below the required CGPA 7",
+    ]);
+  });
+
+  test("rejects a branch not listed when the ALL wildcard is absent", () => {
+    const result = calculateEligibility(
+      {
+        studentName: "Student",
+        academicBranch: "AI & DS",
+        cgpa: 8,
+        activeBacklogs: 0,
+        graduationYear: 2027,
+      },
+      drive
+    );
+
+    expect(result.complete).toBe(true);
+    expect(result.eligible).toBe(false);
+    expect(result.reasons).toEqual([
+      "Branch AI & DS is not eligible for this drive",
+    ]);
+  });
+
   test("treats a CGPA of zero as a complete profile value", () => {
     const result = calculateEligibility(
       {

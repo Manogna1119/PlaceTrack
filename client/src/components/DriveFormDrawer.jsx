@@ -783,7 +783,7 @@ function DriveFormDrawer({
                     label="Eligible branches"
                     required
                     error={fieldErrors.eligibleBranchesText}
-                    hint="Separate branches with commas, for example CSE, IT."
+                    hint="Separate branches with commas, for example CSE, IT. Use ALL if every branch is eligible."
                   >
                     <input
                       id="eligibleBranchesText"

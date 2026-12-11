@@ -624,6 +624,12 @@
   }
 }
 
+@media (max-width: 900px) {
+  .drive-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 760px) {
   .placement-drives-page {
     gap: 15px;

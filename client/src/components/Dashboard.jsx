@@ -3,7 +3,11 @@ import apiClient, {
   DASHBOARD_DATA_CHANGED_EVENT,
   getApiErrorMessage,
 } from "../api/api";
-import { formatIstDate, parseDateTime } from "../utils/date";
+import {
+  formatIstDate,
+  formatIstDateTime,
+  parseDateTime,
+} from "../utils/date";
 import Button from "./Button";
 import Icon from "./Icon";
 import PathIllustration from "./PathIllustration";
@@ -19,6 +23,86 @@ const STAT_FIELDS = [
   "rejectedApplications",
   "upcomingRegistrationDeadlines",
 ];
+
+const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+const IST_DATE_PARTS_FORMATTER = new Intl.DateTimeFormat("en", {
+  day: "2-digit",
+  month: "2-digit",
+  timeZone: "Asia/Kolkata",
+  year: "numeric",
+});
+
+function getIstDateKey(timestamp) {
+  const parts = IST_DATE_PARTS_FORMATTER.formatToParts(new Date(timestamp));
+  const values = Object.fromEntries(
+    parts
+      .filter((part) => part.type !== "literal")
+      .map((part) => [part.type, part.value])
+  );
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function getIstDateKeyOffset(dateKey, offset) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + offset));
+  return [
+    date.getUTCFullYear(),
+    String(date.getUTCMonth() + 1).padStart(2, "0"),
+    String(date.getUTCDate()).padStart(2, "0"),
+  ].join("-");
+}
+
+function getAttentionData(drives, now) {
+  const todayKey = getIstDateKey(now);
+  const tomorrowKey = getIstDateKeyOffset(todayKey, 1);
+  const deadlines = drives
+    .filter((drive) => {
+      const deadline = parseDateTime(drive.registrationDeadline);
+      return (
+        drive.applicationStatus === "Not Registered" &&
+        deadline !== null &&
+        deadline > now &&
+        deadline <= now + THREE_DAYS_MS
+      );
+    })
+    .map((drive) => ({
+      id: drive._id,
+      title: drive.companyName,
+      detail: `${drive.jobRole} · ${formatIstDateTime(drive.registrationDeadline)} IST`,
+    }));
+
+  const rounds = drives.flatMap((drive) =>
+    (drive.selectionRounds ?? [])
+      .filter((round) => {
+        const scheduledDate = parseDateTime(round.scheduledDate);
+        if (scheduledDate === null) {
+          return false;
+        }
+        const dateKey = getIstDateKey(scheduledDate);
+        return dateKey === todayKey || dateKey === tomorrowKey;
+      })
+      .map((round) => ({
+        id: `${drive._id}-${round._id ?? round.name}`,
+        title: `${drive.companyName} · ${round.name}`,
+        detail: `${formatIstDateTime(round.scheduledDate)} IST`,
+      }))
+  );
+
+  const eligible = drives
+    .filter(
+      (drive) =>
+        drive.applicationStatus === "Not Registered" &&
+        drive.eligibility?.complete === true &&
+        drive.eligibility.eligible === true
+    )
+    .map((drive) => ({
+      id: drive._id,
+      title: drive.companyName,
+      detail: drive.jobRole,
+    }));
+
+  return { deadlines, rounds, eligible };
+}
 
 function isProfileComplete(profile) {
   return Boolean(
@@ -142,6 +226,9 @@ function Dashboard({ onNavigate, onAddDrive }) {
     })
     .sort((first, second) => parseDateTime(first.driveDate) - parseDateTime(second.driveDate))
     .slice(0, 3);
+  const attention = getAttentionData(drives, now);
+  const attentionCount =
+    attention.deadlines.length + attention.rounds.length + attention.eligible.length;
   const profileComplete = isProfileComplete(profile);
   const firstName = profile?.studentName?.trim().split(/\s+/)[0];
 
@@ -254,6 +341,8 @@ function Dashboard({ onNavigate, onAddDrive }) {
         />
       </section>
 
+      <AttentionSection attention={attention} count={attentionCount} onNavigate={onNavigate} />
+
       <div className="dashboard-detail-grid">
         <ApplicationProgress stats={stats} />
         <UpcomingOpportunities
@@ -318,6 +407,92 @@ function Dashboard({ onNavigate, onAddDrive }) {
   );
 }
 
+function AttentionSection({ attention, count, onNavigate }) {
+  const groups = [
+    {
+      label: "Deadlines in the next 3 days",
+      items: attention.deadlines,
+      empty: "No unregistered deadlines are close.",
+    },
+    {
+      label: "Rounds today or tomorrow",
+      items: attention.rounds,
+      empty: "No rounds are scheduled for these days.",
+    },
+    {
+      label: "Eligible, not registered",
+      items: attention.eligible,
+      empty: "No eligible drives are waiting for registration.",
+    },
+  ];
+
+  return (
+    <section
+      className="dashboard-panel dashboard-attention"
+      aria-labelledby="attention-title"
+    >
+      <div className="dashboard-attention__heading">
+        <div>
+          <p className="dashboard-panel__eyebrow">Next steps</p>
+          <h2 id="attention-title">What needs attention</h2>
+        </div>
+        <span className="dashboard-attention__count" aria-label={`${count} items`}>
+          {formatCount(count)}
+        </span>
+      </div>
+      {count > 0 ? (
+        <div className="dashboard-attention__grid">
+          {groups.map((group) => (
+            <section
+              className="dashboard-attention__card"
+              key={group.label}
+              aria-label={group.label}
+            >
+              <div className="dashboard-attention__card-heading">
+                <h3>{group.label}</h3>
+                <span>{formatCount(group.items.length)}</span>
+              </div>
+              {group.items.length > 0 ? (
+                <>
+                  <ul>
+                    {group.items.slice(0, 3).map((item) => (
+                      <li key={item.id}>
+                        <strong>{item.title}</strong>
+                        <span>{item.detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {group.items.length > 3 ? (
+                    <p className="dashboard-attention__more">
+                      {formatCount(group.items.length - 3)} more
+                    </p>
+                  ) : null}
+                </>
+              ) : (
+                <p className="dashboard-attention__empty">{group.empty}</p>
+              )}
+            </section>
+          ))}
+        </div>
+      ) : (
+        <p className="dashboard-attention__empty dashboard-attention__empty--all">
+          You’re all caught up. New deadlines and recruitment rounds will appear
+          here.
+        </p>
+      )}
+      {count > 0 ? (
+        <button
+          className="dashboard-attention__action"
+          type="button"
+          onClick={() => onNavigate("drives")}
+        >
+          Review placement drives <span aria-hidden="true">→</span>
+        </button>
+      ) : null}
+    </section>
+  );
+}
+
 function DeadlineRadar({ deadlines, count, onNavigate }) {
   return (
     <section className="dashboard-panel deadline-radar">
@@ -369,10 +544,10 @@ function DeadlineRadar({ deadlines, count, onNavigate }) {
 }
 
 function ApplicationProgress({ stats }) {
-  const registered = stats.registeredDrives;
+  const trackedCount = stats.registeredDrives;
   const registeredOnly = Math.max(
     0,
-    registered -
+    trackedCount -
       stats.applicationsInProgress -
       stats.selectedApplications -
       stats.rejectedApplications
@@ -396,11 +571,13 @@ function ApplicationProgress({ stats }) {
           <h2>Application progress</h2>
         </div>
         <p className="application-progress__total">
-          <strong>{formatCount(registered)}</strong>
-          <span>registered</span>
+          <strong>{formatCount(trackedCount)}</strong>
+          <span>
+            {trackedCount === 1 ? "application tracked" : "applications tracked"}
+          </span>
         </p>
       </div>
-      {registered > 0 ? (
+      {trackedCount > 0 ? (
         <>
           <div
             className="progress-bar"

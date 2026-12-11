@@ -205,6 +205,20 @@ async function getDrives(req, res) {
     enriched = enriched.filter((drive) => !drive.eligibility.complete);
   }
 
+  if (sort === "deadline") {
+    enriched.sort((first, second) => {
+      const firstClosed = first.deadlineStatus === "Closed";
+      const secondClosed = second.deadlineStatus === "Closed";
+      if (firstClosed !== secondClosed) {
+        return firstClosed ? 1 : -1;
+      }
+      return (
+        new Date(first.registrationDeadline).getTime() -
+        new Date(second.registrationDeadline).getTime()
+      );
+    });
+  }
+
   res.status(200).json({
     success: true,
     count: enriched.length,

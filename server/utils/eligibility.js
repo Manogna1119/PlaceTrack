@@ -17,6 +17,9 @@ function calculateEligibility(profile, drive) {
   }
 
   const reasons = [];
+  const eligibleBranches = Array.isArray(drive.eligibleBranches)
+    ? drive.eligibleBranches.map((branch) => String(branch).trim().toLowerCase())
+    : [];
 
   if (profile.cgpa < drive.minimumCgpa) {
     reasons.push(
@@ -24,13 +27,11 @@ function calculateEligibility(profile, drive) {
     );
   }
 
-  if (
-    !drive.eligibleBranches.some(
-      (branch) =>
-        String(branch).trim().toLowerCase() ===
-        String(profile.academicBranch).trim().toLowerCase()
-    )
-  ) {
+  const acceptsAllBranches = eligibleBranches.includes("all");
+  const branchIsEligible =
+    acceptsAllBranches ||
+    eligibleBranches.includes(profile.academicBranch.trim().toLowerCase());
+  if (!branchIsEligible) {
     reasons.push(
       `Branch ${profile.academicBranch} is not eligible for this drive`
     );

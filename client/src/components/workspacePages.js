@@ -11,10 +11,7 @@ export const WORKSPACE_PAGES = [
     eyebrow: "Explore opportunities",
     title: "Placement Drives",
     description:
-      "A more considered way to discover opportunities that fit.",
-    previewTitle: "Good opportunities deserve a closer look.",
-    previewDescription:
-      "The drives view is being prepared. Placement opportunities will appear here when that screen is ready.",
+      "Manage opportunities, review eligibility and keep recruitment details current.",
   },
   {
     id: "profile",
@@ -24,8 +21,5 @@ export const WORKSPACE_PAGES = [
     title: "Student Profile",
     description:
       "Keep the details behind your eligibility clear and up to date.",
-    previewTitle: "Your story, thoughtfully collected.",
-    previewDescription:
-      "The profile view is a temporary placeholder while its editing experience is designed.",
   },
 ];
