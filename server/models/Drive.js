@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { URL } = require("node:url");
 
 const ROUND_RESULTS = ["Pending", "Cleared", "Failed", "Skipped"];
 const APPLICATION_STATUSES = [
@@ -105,6 +106,19 @@ const driveSchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: [2048, "Registration link cannot exceed 2048 characters"],
+      validate: {
+        validator: (value) => {
+          if (!value) {
+            return true;
+          }
+          try {
+            return ["http:", "https:"].includes(new URL(value).protocol);
+          } catch {
+            return false;
+          }
+        },
+        message: "Registration link must be a valid HTTP or HTTPS URL",
+      },
       default: "",
     },
     jobDescription: {
@@ -129,7 +143,7 @@ const driveSchema = new mongoose.Schema(
       default: "",
     },
   },
-  { timestamps: true }
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 driveSchema.pre("validate", function () {

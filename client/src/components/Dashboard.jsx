@@ -36,7 +36,7 @@ function formatCount(value) {
   return new Intl.NumberFormat("en-IN").format(value);
 }
 
-function Dashboard({ onNavigate }) {
+function Dashboard({ onNavigate, onAddDrive }) {
   const [dashboardData, setDashboardData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -260,6 +260,7 @@ function Dashboard({ onNavigate }) {
           drives={upcomingDrives}
           hasDrives={drives.length > 0}
           onNavigate={onNavigate}
+          onAddDrive={onAddDrive}
         />
       </div>
 
@@ -291,6 +292,22 @@ function Dashboard({ onNavigate }) {
           <span className="quick-action__copy">
             <strong>Review your profile</strong>
             <span>Keep your eligibility information up to date</span>
+          </span>
+          <span className="quick-action__arrow" aria-hidden="true">
+            →
+          </span>
+        </button>
+        <button
+          className="quick-action"
+          type="button"
+          onClick={onAddDrive}
+        >
+          <span className="quick-action__icon">
+            <Icon name="plus" />
+          </span>
+          <span className="quick-action__copy">
+            <strong>Add a placement drive</strong>
+            <span>Create an opportunity and set its requirements</span>
           </span>
           <span className="quick-action__arrow" aria-hidden="true">
             →
@@ -427,7 +444,12 @@ function ApplicationProgress({ stats }) {
   );
 }
 
-function UpcomingOpportunities({ drives, hasDrives, onNavigate }) {
+function UpcomingOpportunities({
+  drives,
+  hasDrives,
+  onNavigate,
+  onAddDrive,
+}) {
   return (
     <section className="dashboard-panel upcoming-opportunities">
       <div className="dashboard-panel__heading">
@@ -467,14 +489,24 @@ function UpcomingOpportunities({ drives, hasDrives, onNavigate }) {
                 ? "There are no future placement dates in your drive list right now."
                 : "When placement drives are added, their dates and details will appear here."}
             </p>
-            <Button
-              variant="quiet"
-              type="button"
-              onClick={() => onNavigate("drives")}
-            >
-              <Icon name="drives" />
-              Explore drives
-            </Button>
+            <div className="opportunity-empty__actions">
+              <Button
+                variant="quiet"
+                type="button"
+                onClick={() => onNavigate("drives")}
+              >
+                <Icon name="drives" />
+                Explore drives
+              </Button>
+              <Button
+                variant="primary"
+                type="button"
+                onClick={onAddDrive}
+              >
+                <Icon name="plus" />
+                Add drive
+              </Button>
+            </div>
           </div>
           <PathIllustration />
         </div>

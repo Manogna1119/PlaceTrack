@@ -10,6 +10,7 @@ import { WORKSPACE_PAGES } from "./workspacePages";
 
 function AppShell() {
   const [activePageId, setActivePageId] = useState("dashboard");
+  const [driveCreateRequest, setDriveCreateRequest] = useState(0);
   const { showToast } = useToast();
   const activePage =
     WORKSPACE_PAGES.find((page) => page.id === activePageId) ??
@@ -25,12 +26,20 @@ function AppShell() {
       return;
     }
 
+    if (pageId !== "drives") {
+      setDriveCreateRequest(0);
+    }
     setActivePageId(pageId);
     showToast(
       nextPage.id === "profile"
         ? `${nextPage.label} preview opened.`
         : `${nextPage.label} opened.`
     );
+  }
+
+  function requestDriveCreation() {
+    setActivePageId("drives");
+    setDriveCreateRequest((request) => request + 1);
   }
 
   return (
@@ -55,9 +64,14 @@ function AppShell() {
           tabIndex="-1"
         >
           {activePageId === "dashboard" ? (
-            <Dashboard onNavigate={navigateTo} />
+            <Dashboard
+              onNavigate={navigateTo}
+              onAddDrive={requestDriveCreation}
+            />
           ) : activePageId === "drives" ? (
-            <PlacementDrivesPage />
+            <PlacementDrivesPage
+              createDriveRequest={driveCreateRequest}
+            />
           ) : (
             <>
               <PageHeader

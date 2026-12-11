@@ -58,6 +58,8 @@ function PlacementDriveCard({
   now,
   isUpdating,
   onMarkRegistered,
+  onEdit,
+  onDelete,
   onRoundResultChange,
 }) {
   const deadlineTime = parseDateTime(drive.registrationDeadline);
@@ -96,6 +98,7 @@ function PlacementDriveCard({
       className="drive-card"
       aria-labelledby={`drive-title-${drive._id}`}
       aria-busy={isUpdating}
+      data-drive-id={drive._id}
     >
       <header className="drive-card__header">
         <div className="drive-company">
@@ -107,11 +110,31 @@ function PlacementDriveCard({
             <span className="drive-company__type">{drive.employmentType}</span>
           </div>
         </div>
-        <span
-          className={`application-status application-status--${getApplicationStatusClass(drive.applicationStatus)}`}
-        >
-          {drive.applicationStatus}
-        </span>
+        <div className="drive-card__header-actions">
+          <span
+            className={`application-status application-status--${getApplicationStatusClass(drive.applicationStatus)}`}
+          >
+            {drive.applicationStatus}
+          </span>
+          <button
+            className="drive-manage-button"
+            type="button"
+            aria-label={`Edit ${drive.companyName} drive`}
+            disabled={isUpdating}
+            onClick={() => onEdit(drive)}
+          >
+            <Icon name="edit" />
+          </button>
+          <button
+            className="drive-manage-button drive-manage-button--danger"
+            type="button"
+            aria-label={`Delete ${drive.companyName} drive`}
+            disabled={isUpdating}
+            onClick={() => onDelete(drive)}
+          >
+            <Icon name="trash" />
+          </button>
+        </div>
       </header>
 
       <div className="drive-card__role">

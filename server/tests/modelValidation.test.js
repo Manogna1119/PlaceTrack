@@ -69,6 +69,19 @@ describe("Mongoose model validation", () => {
     });
   });
 
+  test("accepts only HTTP and HTTPS registration links", async () => {
+    await expect(
+      validDrive({ registrationLink: "http://careers.example.com/apply" }).validate()
+    ).resolves.toBeUndefined();
+    await expect(
+      validDrive({ registrationLink: "javascript:alert(1)" }).validate()
+    ).rejects.toMatchObject({
+      errors: expect.objectContaining({
+        registrationLink: expect.any(Object),
+      }),
+    });
+  });
+
   test("rejects incomplete required drive fields", async () => {
     const drive = new Drive({ companyName: "Incomplete" });
     await expect(drive.validate()).rejects.toBeDefined();

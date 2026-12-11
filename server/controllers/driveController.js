@@ -32,11 +32,65 @@ function badRequest(message) {
   return error;
 }
 
+function conflict(message) {
+  const error = new Error(message);
+  error.statusCode = 409;
+  return error;
+}
+
 function requireObjectBody(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw badRequest("Request body must be a JSON object");
   }
   return body;
+}
+
+function assertExpectedRevision(body, drive) {
+  if (body.__v === undefined) {
+    return;
+  }
+  if (!Number.isInteger(body.__v) || body.__v < 0) {
+    throw badRequest("Drive revision must be a non-negative integer");
+  }
+  if (body.__v !== drive.__v) {
+    throw conflict("This drive changed while you were editing it. Reload and retry.");
+  }
+}
+
+async function saveDrive(drive) {
+  try {
+    await drive.save();
+  } catch (error) {
+    if (error?.name === "VersionError") {
+      throw conflict("This drive changed while you were editing it. Reload and retry.");
+    }
+    throw error;
+  }
+}
+
+function reconcileApplicationStatus(status, previousResults, currentResults) {
+  if (["Selected", "Withdrawn"].includes(status)) {
+    return status;
+  }
+
+  const hasFailedRound = currentResults.includes("Failed");
+  const hadFailedRound = previousResults.includes("Failed");
+  const hasClearedRound = currentResults.includes("Cleared");
+  const hadClearedRound = previousResults.includes("Cleared");
+
+  if (hasFailedRound) {
+    return "Rejected";
+  }
+  if (hadFailedRound && status === "Rejected") {
+    return hasClearedRound ? "In Progress" : "Registered";
+  }
+  if (hasClearedRound && status !== "Rejected") {
+    return "In Progress";
+  }
+  if (hadClearedRound && status === "In Progress") {
+    return "Registered";
+  }
+  return status;
 }
 
 function pickDriveFields(body) {
@@ -210,8 +264,20 @@ async function updateDrive(req, res) {
   if (Object.keys(updates).length === 0) {
     throw badRequest("At least one supported drive field is required");
   }
+  assertExpectedRevision(req.body, drive);
+  const previousResults = drive.selectionRounds.map((round) => round.result);
   drive.set(updates);
-  await drive.save();
+  if (
+    Object.prototype.hasOwnProperty.call(updates, "applicationStatus") ||
+    Object.prototype.hasOwnProperty.call(updates, "selectionRounds")
+  ) {
+    drive.applicationStatus = reconcileApplicationStatus(
+      drive.applicationStatus,
+      previousResults,
+      drive.selectionRounds.map((round) => round.result)
+    );
+  }
+  await saveDrive(drive);
 
   res.status(200).json({
     success: true,
@@ -275,6 +341,7 @@ async function updateSelectionRound(req, res) {
     error.statusCode = 404;
     throw error;
   }
+  assertExpectedRevision(body, drive);
 
   const round = drive.selectionRounds.id(req.params.roundId);
   if (!round) {
@@ -292,34 +359,13 @@ async function updateSelectionRound(req, res) {
   if (notes !== undefined) round.notes = notes;
   if (result !== undefined) round.result = result;
 
-  if (!["Selected", "Withdrawn"].includes(drive.applicationStatus)) {
-    const hasFailedRound = drive.selectionRounds.some(
-      (selectionRound) => selectionRound.result === "Failed"
-    );
-    const hadFailedRound = previousResults.includes("Failed");
-    const hasClearedRound = drive.selectionRounds.some(
-      (selectionRound) => selectionRound.result === "Cleared"
-    );
-    const hadClearedRound = previousResults.includes("Cleared");
+  drive.applicationStatus = reconcileApplicationStatus(
+    drive.applicationStatus,
+    previousResults,
+    drive.selectionRounds.map((selectionRound) => selectionRound.result)
+  );
 
-    if (hasFailedRound) {
-      drive.applicationStatus = "Rejected";
-    } else if (hadFailedRound && drive.applicationStatus === "Rejected") {
-      drive.applicationStatus = hasClearedRound ? "In Progress" : "Registered";
-    } else if (
-      hasClearedRound &&
-      drive.applicationStatus !== "Rejected"
-    ) {
-      drive.applicationStatus = "In Progress";
-    } else if (
-      hadClearedRound &&
-      drive.applicationStatus === "In Progress"
-    ) {
-      drive.applicationStatus = "Registered";
-    }
-  }
-
-  await drive.save();
+  await saveDrive(drive);
 
   res.status(200).json({
     success: true,

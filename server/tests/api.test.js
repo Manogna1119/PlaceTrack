@@ -54,6 +54,27 @@ describe("Drive API", () => {
     expect(response.body.success).toBe(false);
   });
 
+  test("accepts HTTP and HTTPS registration links and rejects other schemes", async () => {
+    for (const registrationLink of [
+      "http://careers.example.com/apply",
+      "https://careers.example.com/apply",
+    ]) {
+      const response = await request(app)
+        .post("/api/drives")
+        .send(validDrive({ registrationLink }));
+
+      expect(response.status).toBe(201);
+      expect(response.body.data.registrationLink).toBe(registrationLink);
+    }
+
+    const invalidResponse = await request(app)
+      .post("/api/drives")
+      .send(validDrive({ registrationLink: "javascript:alert(1)" }));
+
+    expect(invalidResponse.status).toBe(400);
+    expect(invalidResponse.body.message).toMatch(/HTTP or HTTPS URL/);
+  });
+
   test("normalizes date-only registration deadlines to the end of the IST day", async () => {
     const response = await request(app)
       .post("/api/drives")
@@ -183,6 +204,53 @@ describe("Drive API", () => {
     );
     expect(deleteResponse.status).toBe(200);
     expect(await Drive.findById(drive._id)).toBeNull();
+  });
+
+  test("returns 409 for stale updates and protects newer round data", async () => {
+    const drive = await Drive.create(validDrive());
+    const staleRevision = drive.__v;
+    const staleRounds = drive.selectionRounds.map((round) => round.toObject());
+
+    const roundResponse = await request(app)
+      .patch(`/api/drives/${drive._id}/rounds/${drive.selectionRounds[0]._id}`)
+      .send({ __v: staleRevision, result: "Cleared" });
+
+    expect(roundResponse.status).toBe(200);
+    expect(roundResponse.body.data.__v).toBeGreaterThan(staleRevision);
+
+    const staleEditResponse = await request(app)
+      .put(`/api/drives/${drive._id}`)
+      .send({
+        __v: staleRevision,
+        companyName: "Stale Edit",
+        selectionRounds: staleRounds,
+      });
+
+    expect(staleEditResponse.status).toBe(409);
+    const savedDrive = await Drive.findById(drive._id);
+    expect(savedDrive.companyName).toBe(drive.companyName);
+    expect(savedDrive.selectionRounds[0].result).toBe("Cleared");
+    expect(savedDrive.selectionRounds[1].result).toBe("Pending");
+  });
+
+  test("atomically allows only one update for the same revision", async () => {
+    const drive = await Drive.create(validDrive());
+    const revision = drive.__v;
+
+    const responses = await Promise.all([
+      request(app)
+        .put(`/api/drives/${drive._id}`)
+        .send({ __v: revision, ctc: 8 }),
+      request(app)
+        .put(`/api/drives/${drive._id}`)
+        .send({ __v: revision, ctc: 9 }),
+    ]);
+
+    expect(responses.map((response) => response.status).sort()).toEqual([
+      200,
+      409,
+    ]);
+    expect([8, 9]).toContain((await Drive.findById(drive._id)).ctc);
   });
 
   test("returns 400 for invalid IDs and 404 for nonexistent IDs", async () => {
@@ -343,6 +411,50 @@ describe("Drive API", () => {
       .put(`/api/drives/${drive._id}`)
       .send({ driveDate: earlierDriveDate });
     expect(driveDateResponse.status).toBe(400);
+  });
+
+  test("reconciles full drive updates with recruitment-round status transitions", async () => {
+    const drive = await Drive.create(
+      validDrive({ applicationStatus: "Registered" })
+    );
+    const updatedRounds = drive.selectionRounds.map((round, index) => ({
+      ...round.toObject(),
+      result: index === 0 ? "Cleared" : "Pending",
+    }));
+
+    const inProgressResponse = await request(app)
+      .put(`/api/drives/${drive._id}`)
+      .send({
+        __v: drive.__v,
+        applicationStatus: "Registered",
+        selectionRounds: updatedRounds,
+      });
+
+    expect(inProgressResponse.status).toBe(200);
+    expect(inProgressResponse.body.data.applicationStatus).toBe("In Progress");
+    expect(inProgressResponse.body.data.applicationStatus).not.toBe("Selected");
+
+    const clearedResponse = await request(app)
+      .put(`/api/drives/${drive._id}`)
+      .send({
+        __v: inProgressResponse.body.data.__v,
+        applicationStatus: "In Progress",
+        selectionRounds: [],
+      });
+
+    expect(clearedResponse.status).toBe(200);
+    expect(clearedResponse.body.data.applicationStatus).toBe("Registered");
+    expect(clearedResponse.body.data.applicationStatus).not.toBe("Selected");
+
+    const confirmedResponse = await request(app)
+      .put(`/api/drives/${drive._id}`)
+      .send({
+        __v: clearedResponse.body.data.__v,
+        applicationStatus: "Selected",
+      });
+
+    expect(confirmedResponse.status).toBe(200);
+    expect(confirmedResponse.body.data.applicationStatus).toBe("Selected");
   });
 
   test("rejects empty, unsupported, and invalid drive update bodies", async () => {

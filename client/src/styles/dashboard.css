@@ -494,6 +494,12 @@
   line-height: 1.55;
 }
 
+.opportunity-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .opportunity-empty .route-art {
   min-height: 150px;
   border-radius: 12px;
@@ -506,7 +512,7 @@
 
 .dashboard-quick-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -676,6 +682,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .dashboard-quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .dashboard-overview .dashboard-stat-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -787,6 +797,10 @@
 
   .opportunity-empty {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .opportunity-empty__actions > .button {
+    flex: 1 1 auto;
   }
 
   .opportunity-empty .route-art {

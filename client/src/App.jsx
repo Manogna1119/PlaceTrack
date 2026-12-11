@@ -5,6 +5,7 @@ import "./styles/layout.css";
 import "./styles/components.css";
 import "./styles/dashboard.css";
 import "./styles/placement-drives.css";
+import "./styles/drive-management.css";
 
 function App() {
   return (
