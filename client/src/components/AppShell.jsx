@@ -1,6 +1,8 @@
 import { useState } from "react";
 import ApiStatusIndicator from "./ApiStatusIndicator";
+import Dashboard from "./Dashboard";
 import PageHeader from "./PageHeader";
+import PlacementDrivesPage from "./PlacementDrivesPage";
 import Sidebar from "./Sidebar";
 import useToast from "./useToast";
 import WorkspacePlaceholder from "./WorkspacePlaceholder";
@@ -24,7 +26,11 @@ function AppShell() {
     }
 
     setActivePageId(pageId);
-    showToast(`${nextPage.label} preview opened.`);
+    showToast(
+      nextPage.id === "profile"
+        ? `${nextPage.label} preview opened.`
+        : `${nextPage.label} opened.`
+    );
   }
 
   return (
@@ -43,13 +49,25 @@ function AppShell() {
           </div>
           <ApiStatusIndicator />
         </header>
-        <main className="workspace-main" id="main-content" tabIndex="-1">
-          <PageHeader
-            eyebrow={activePage.eyebrow}
-            title={activePage.title}
-            description={activePage.description}
-          />
-          <WorkspacePlaceholder page={activePage} />
+        <main
+          className={`workspace-main${activePageId === "dashboard" ? " workspace-main--dashboard" : ""}`}
+          id="main-content"
+          tabIndex="-1"
+        >
+          {activePageId === "dashboard" ? (
+            <Dashboard onNavigate={navigateTo} />
+          ) : activePageId === "drives" ? (
+            <PlacementDrivesPage />
+          ) : (
+            <>
+              <PageHeader
+                eyebrow={activePage.eyebrow}
+                title={activePage.title}
+                description={activePage.description}
+              />
+              <WorkspacePlaceholder page={activePage} />
+            </>
+          )}
         </main>
         <footer className="workspace-footer">
           <span>PlaceTrack</span>

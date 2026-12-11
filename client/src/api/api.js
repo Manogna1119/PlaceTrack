@@ -5,6 +5,22 @@ const apiClient = axios.create({
   timeout: 10_000,
 });
 
+export const DASHBOARD_DATA_CHANGED_EVENT = "placetrack:data-changed";
+
+apiClient.interceptors.response.use((response) => {
+  const method = response.config?.method?.toLowerCase();
+  const url = response.config?.url;
+  const isMutation = ["post", "put", "patch", "delete"].includes(method);
+  const isDashboardResource =
+    typeof url === "string" && /\/(?:drives|profile)(?:\/|$)/.test(url);
+
+  if (isMutation && isDashboardResource && typeof window !== "undefined") {
+    window.dispatchEvent(new Event(DASHBOARD_DATA_CHANGED_EVENT));
+  }
+
+  return response;
+});
+
 function getValidationMessages(errors) {
   const entries = Array.isArray(errors)
     ? errors

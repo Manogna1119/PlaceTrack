@@ -3,13 +3,6 @@ export const WORKSPACE_PAGES = [
     id: "dashboard",
     label: "Dashboard",
     icon: "dashboard",
-    eyebrow: "Your workspace",
-    title: "Your placement journey, in focus.",
-    description:
-      "A thoughtful home for the decisions and opportunities ahead.",
-    previewTitle: "Make room for the right next step.",
-    previewDescription:
-      "Your dashboard is taking shape. Soon, the details that matter will have a clearer place to land.",
   },
   {
     id: "drives",

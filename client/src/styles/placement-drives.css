@@ -1,0 +1,751 @@
+.placement-drives-page {
+  display: grid;
+  gap: 18px;
+}
+
+.placement-drives-page .page-header {
+  margin-bottom: 4px;
+}
+
+.drive-list-summary {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.drive-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.drive-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  background: var(--color-paper);
+  box-shadow: 0 12px 36px rgb(23 43 53 / 5%);
+}
+
+.drive-card__header,
+.drive-company,
+.drive-card__role,
+.drive-date-strip,
+.drive-eligibility__heading,
+.drive-deadline,
+.round-tracker__heading,
+.round-timeline__title,
+.drive-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.drive-company {
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 11px;
+}
+
+.drive-company__monogram {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #d5e0d9;
+  border-radius: 14px;
+  color: var(--color-teal-dark);
+  background:
+    radial-gradient(circle at 75% 20%, rgb(217 155 56 / 18%), transparent 35%),
+    #e8eee8;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.drive-company__identity {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.drive-company__name {
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drive-company__type {
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.application-status,
+.eligibility-badge,
+.drive-deadline-status,
+.round-result {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.application-status {
+  color: #435b54;
+  background: #e9eee9;
+}
+
+.application-status--registered,
+.application-status--in-progress {
+  color: #155e56;
+  background: #e0efea;
+}
+
+.application-status--selected {
+  color: #285d48;
+  background: #e2efe5;
+}
+
+.application-status--rejected {
+  color: #7d3b34;
+  background: #f5e5e1;
+}
+
+.application-status--withdrawn {
+  color: #4e5960;
+  background: #e9e9e6;
+}
+
+.drive-card__role {
+  align-items: flex-start;
+  margin-top: 20px;
+}
+
+.drive-card__role h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+}
+
+.drive-card__role > div > p {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.drive-card__ctc {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 2px;
+  justify-items: end;
+  margin: 0;
+}
+
+.drive-card__ctc span {
+  color: var(--color-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.drive-card__ctc strong {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.drive-date-strip {
+  min-height: 48px;
+  margin-top: 17px;
+  padding: 10px 0;
+  border-top: 1px solid #eeeae2;
+  border-bottom: 1px solid #eeeae2;
+}
+
+.drive-date-strip > div:first-child,
+.drive-deadline__copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.drive-section__eyebrow {
+  color: var(--color-muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.drive-date-strip time,
+.drive-deadline time {
+  color: var(--color-ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.drive-deadline-status {
+  color: #285d48;
+  background: #e4efe7;
+}
+
+.drive-deadline-status--closing-soon {
+  color: #674910;
+  background: #f5e8cd;
+}
+
+.drive-deadline-status--closed {
+  color: #7d3b34;
+  background: #f5e5e1;
+}
+
+.drive-eligibility {
+  margin-top: 16px;
+  padding: 13px 14px;
+  border: 1px solid #dbe5dc;
+  border-radius: 13px;
+  background: #f1f5f0;
+}
+
+.drive-eligibility--ineligible {
+  border-color: #ead4cf;
+  background: #fbf3f0;
+}
+
+.drive-eligibility--incomplete {
+  border-color: #e8dfcb;
+  background: #f7f3e9;
+}
+
+.drive-eligibility__heading {
+  justify-content: flex-start;
+  gap: 9px;
+}
+
+.drive-eligibility__heading h3 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.eligibility-badge--eligible {
+  color: #285d48;
+  background: #dcecdf;
+}
+
+.eligibility-badge--ineligible {
+  color: #7d3b34;
+  background: #f0dcd7;
+}
+
+.eligibility-badge--incomplete {
+  color: #674910;
+  background: #f0e5c9;
+}
+
+.eligibility-requirements,
+.eligibility-reasons {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0 0 0 16px;
+  color: var(--color-ink-soft);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.eligibility-reasons {
+  margin-top: 8px;
+  color: #71483f;
+}
+
+.eligibility-confirmation {
+  margin: 8px 0 0;
+  color: #285d48;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.drive-deadline {
+  align-items: flex-end;
+  margin-top: 15px;
+  padding: 0 1px 14px;
+  border-bottom: 1px solid #eeeae2;
+}
+
+.drive-countdown {
+  flex: 0 0 auto;
+  color: #674910;
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.drive-countdown--closed {
+  color: #7d3b34;
+}
+
+.round-tracker {
+  margin-top: 17px;
+}
+
+.round-tracker__heading {
+  align-items: flex-start;
+}
+
+.round-tracker__heading h3 {
+  margin: 3px 0 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.round-tracker__saving {
+  color: var(--color-teal-dark);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.round-tracker__hint,
+.round-tracker__empty {
+  margin: 5px 0 14px;
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.round-tracker__empty {
+  margin: 10px 0 2px;
+}
+
+.round-timeline {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.round-timeline__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr);
+  column-gap: 11px;
+  padding-bottom: 17px;
+}
+
+.round-timeline__step:last-child {
+  padding-bottom: 0;
+}
+
+.round-timeline__step:not(:last-child)::after {
+  position: absolute;
+  top: 25px;
+  bottom: 0;
+  left: 12px;
+  width: 1px;
+  background: #dce3db;
+  content: "";
+}
+
+.round-timeline__marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid #d5ddd7;
+  border-radius: 50%;
+  color: #52645d;
+  background: #f1f3ed;
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.round-timeline__step--cleared .round-timeline__marker {
+  border-color: #a9cdb6;
+  color: #285d48;
+  background: #e2efe5;
+}
+
+.round-timeline__step--failed .round-timeline__marker {
+  border-color: #dfbbb3;
+  color: #7d3b34;
+  background: #f5e5e1;
+}
+
+.round-timeline__step--skipped .round-timeline__marker {
+  border-color: #d6d8d2;
+  color: #4e5960;
+  background: #ecece8;
+}
+
+.round-timeline__content {
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.round-timeline__title {
+  align-items: flex-start;
+}
+
+.round-timeline__title h4 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.round-result {
+  padding: 4px 7px;
+  color: #52645d;
+  background: #eef0ea;
+}
+
+.round-result--cleared {
+  color: #285d48;
+  background: #e2efe5;
+}
+
+.round-result--failed {
+  color: #7d3b34;
+  background: #f5e5e1;
+}
+
+.round-result--skipped {
+  color: #4e5960;
+  background: #ecece8;
+}
+
+.round-timeline__date,
+.round-timeline__notes {
+  display: block;
+  margin-top: 5px;
+  color: var(--color-muted);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.round-timeline__notes {
+  color: var(--color-ink-soft);
+}
+
+.round-result-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.round-result-option {
+  min-width: 0;
+  min-height: 29px;
+  padding: 4px 5px;
+  border: 1px solid #e1e3dc;
+  border-radius: 7px;
+  color: var(--color-ink-soft);
+  background: #fffefa;
+  cursor: pointer;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition:
+    border-color var(--motion-standard),
+    color var(--motion-standard),
+    background-color var(--motion-standard);
+}
+
+.round-result-option:hover:not(:disabled) {
+  border-color: #a8c6b8;
+  background: #eff5f0;
+}
+
+.round-result-option--active {
+  border-color: var(--color-teal-dark);
+  color: #fffefa;
+  background: var(--color-teal-dark);
+}
+
+.round-result-option--active:hover:not(:disabled) {
+  border-color: var(--color-ink);
+  color: #fffefa;
+  background: var(--color-ink);
+}
+
+.round-result-option:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.round-result-option:focus-visible,
+.drive-card__actions .button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.drive-card__actions {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-top: 17px;
+  padding-top: 15px;
+  border-top: 1px solid #eeeae2;
+}
+
+.drive-card__actions .button {
+  flex: 0 0 auto;
+}
+
+.drive-card__action-hint {
+  align-self: center;
+  max-width: 100%;
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.drive-list--loading {
+  align-items: stretch;
+}
+
+.drive-card-skeleton {
+  min-height: 560px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+}
+
+.drive-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px;
+  border: 1px solid #e7c9c3;
+  border-radius: var(--radius-medium);
+  background: #fff9f7;
+}
+
+.drive-load-error h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.drive-load-error p {
+  margin: 7px 0 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.drive-empty-state {
+  display: grid;
+  min-height: 310px;
+  grid-template-columns: minmax(0, 0.85fr) minmax(250px, 1fr);
+  align-items: center;
+  gap: 28px;
+  padding: clamp(24px, 4vw, 45px);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+}
+
+.drive-empty-state__copy h2 {
+  margin: 8px 0 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.drive-empty-state__copy > p:last-child {
+  max-width: 390px;
+  margin: 10px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.drive-empty-state .route-art {
+  min-height: 230px;
+  border-radius: 16px;
+}
+
+@media (max-width: 1020px) {
+  .drive-list {
+    gap: 14px;
+  }
+
+  .drive-card {
+    padding: 17px;
+  }
+
+  .drive-company__name {
+    font-size: 12px;
+  }
+
+  .round-result-options {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 760px) {
+  .placement-drives-page {
+    gap: 15px;
+  }
+
+  .placement-drives-page .page-header {
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 0;
+  }
+
+  .placement-drives-page .page-header__copy {
+    min-width: 0;
+  }
+
+  .placement-drives-page .page-header__actions .button {
+    min-height: 36px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+
+  .drive-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .drive-card {
+    padding: 18px;
+  }
+
+  .drive-card-skeleton {
+    min-height: 520px;
+  }
+
+  .drive-empty-state {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 24px;
+  }
+
+  .drive-empty-state .route-art {
+    min-height: 190px;
+  }
+}
+
+@media (max-width: 430px) {
+  .placement-drives-page .page-header {
+    flex-direction: column;
+  }
+
+  .placement-drives-page .page-header__actions {
+    align-self: flex-end;
+    margin-top: -6px;
+  }
+
+  .drive-card {
+    padding: 15px;
+  }
+
+  .drive-company__monogram {
+    width: 40px;
+    height: 40px;
+  }
+
+  .drive-company__name {
+    max-width: 150px;
+    font-size: 11px;
+  }
+
+  .application-status {
+    max-width: 106px;
+    padding: 5px 7px;
+    font-size: 8px;
+  }
+
+  .drive-card__role h2 {
+    font-size: 20px;
+  }
+
+  .drive-date-strip {
+    align-items: flex-start;
+  }
+
+  .drive-date-strip time,
+  .drive-deadline time {
+    font-size: 10px;
+  }
+
+  .drive-deadline {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .drive-countdown {
+    text-align: left;
+  }
+
+  .drive-eligibility {
+    padding: 12px;
+  }
+
+  .round-result-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .round-result-option {
+    min-height: 34px;
+    font-size: 10px;
+  }
+
+  .drive-card__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .drive-card__actions .button {
+    width: 100%;
+  }
+
+  .drive-load-error {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

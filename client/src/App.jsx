@@ -3,6 +3,8 @@ import ToastProvider from "./components/ToastProvider";
 import "./styles/tokens.css";
 import "./styles/layout.css";
 import "./styles/components.css";
+import "./styles/dashboard.css";
+import "./styles/placement-drives.css";
 
 function App() {
   return (
