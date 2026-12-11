@@ -5,6 +5,26 @@ const apiClient = axios.create({
   timeout: 10_000,
 });
 
+function getValidationMessages(errors) {
+  const entries = Array.isArray(errors)
+    ? errors
+    : errors && typeof errors === "object"
+      ? Object.values(errors)
+      : [];
+
+  return entries
+    .map((entry) => {
+      if (typeof entry === "string") {
+        return entry.trim();
+      }
+      if (entry && typeof entry.message === "string") {
+        return entry.message.trim();
+      }
+      return "";
+    })
+    .filter(Boolean);
+}
+
 export function getApiErrorMessage(error) {
   if (axios.isAxiosError(error)) {
     if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
@@ -12,7 +32,13 @@ export function getApiErrorMessage(error) {
     }
 
     if (error.response) {
-      const message = error.response.data?.message;
+      const responseData = error.response.data;
+      const validationMessages = getValidationMessages(responseData?.errors);
+      if (validationMessages.length > 0) {
+        return validationMessages.join("\n");
+      }
+
+      const message = responseData?.message;
       return typeof message === "string" && message.trim()
         ? message
         : `The request failed (${error.response.status}).`;

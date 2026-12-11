@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import apiClient, { getApiErrorMessage } from "../api/client";
+import apiClient, { getApiErrorMessage } from "../api/api";
 
 function ApiHealthCheck() {
   const [connection, setConnection] = useState({
